@@ -1,0 +1,102 @@
+name: Benchmark (stored results)
+
+# Runs a benchmark profile on a schedule or on demand and keeps the results so they can be
+# reused later:
+#   * as a workflow artifact (90 days), and
+#   * committed to the `benchmark-history` branch (runs/<timestamp>-<profile>-<sha>.json,
+#     plus latest-<profile>.json and .md), which has no expiry and can be read by other tools.
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Benchmark profile
+        type: choice
+        options: [quick, full]
+        default: full
+
+permissions:
+  contents: write # needed to push to the benchmark-history branch
+
+concurrency:
+  group: benchmark-history
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PROFILE: ${{ github.event.inputs.profile || 'full' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+
+      - name: Load previous results (if any)
+        run: |
+          git fetch origin benchmark-history:refs/remotes/origin/benchmark-history 2>/dev/null || true
+          if git show "origin/benchmark-history:latest-${PROFILE}.json" > previous.json 2>/dev/null; then
+            echo "HAVE_PREVIOUS=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run benchmark
+        run: whadro benchmark --profile "$PROFILE" --out benchmark-results
+
+      - name: Check invariants and drift
+        run: |
+          BASELINE=benchmarks/baseline_${PROFILE}.json
+          if [ "$HAVE_PREVIOUS" = "true" ]; then BASELINE=previous.json; fi
+          if [ ! -f "$BASELINE" ]; then BASELINE=""; fi
+          {
+            cat benchmark-results/summary.md
+            echo
+            echo "### Regression gate (baseline: ${BASELINE:-none})"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          whadro check --results benchmark-results/results.json ${BASELINE:+--baseline "$BASELINE"} \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ env.PROFILE }}-${{ github.run_id }}
+          path: benchmark-results/
+          retention-days: 90
+
+      - name: Store results on the benchmark-history branch
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse --verify origin/benchmark-history >/dev/null 2>&1; then
+            git worktree add ../history -B benchmark-history origin/benchmark-history
+          else
+            git worktree add --detach ../history
+            (cd ../history && git checkout --orphan benchmark-history && git rm -rf . >/dev/null 2>&1 || true)
+          fi
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          SHORT=${GITHUB_SHA::7}
+          mkdir -p ../history/runs
+          cp benchmark-results/results.json "../history/runs/${STAMP}-${PROFILE}-${SHORT}.json"
+          cp benchmark-results/results.json "../history/latest-${PROFILE}.json"
+          cp benchmark-results/summary.md "../history/latest-${PROFILE}.md"
+          cp benchmark-results/results.csv "../history/latest-${PROFILE}.csv"
+          cd ../history
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new to store."
+          else
+            git commit -m "benchmark ${PROFILE} @ ${SHORT}"
+            git push origin HEAD:benchmark-history
+          fi

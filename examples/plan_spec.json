@@ -1,0 +1,58 @@
+{
+  "hotel": {
+    "lat": 35.0,
+    "lon": 135.0,
+    "name": "Test Hotel"
+  },
+  "day_start": "09:00",
+  "day_end": "19:00",
+  "mode": "car",
+  "weather": "mixed",
+  "iterations": 200,
+  "pois": [
+    {
+      "id": "museum",
+      "name": "City Museum",
+      "lat": 35.01,
+      "lon": 135.01,
+      "quality": 0.9,
+      "user_match": 0.8,
+      "open": "09:00",
+      "close": "17:00",
+      "duration_min": 90
+    },
+    {
+      "id": "park",
+      "name": "Central Park",
+      "lat": 35.02,
+      "lon": 135.0,
+      "quality": 0.8,
+      "user_match": 0.7,
+      "outdoor": true,
+      "open": "08:00",
+      "close": "20:00",
+      "duration_min": 60
+    },
+    {
+      "id": "mall",
+      "name": "Mall",
+      "lat": 34.99,
+      "lon": 135.02,
+      "quality": 0.6,
+      "open": "10:00",
+      "close": "20:00",
+      "duration_min": 60
+    },
+    {
+      "id": "beach",
+      "name": "Beach",
+      "lat": 35.05,
+      "lon": 135.05,
+      "outdoor": true,
+      "quality": 0.9,
+      "open": "08:00",
+      "close": "19:00",
+      "duration_min": 120
+    }
+  ]
+}

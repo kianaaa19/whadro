@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev,mcp]"
+      - name: Unit and integration tests
+        run: pytest --cov=whadro --cov-report=term-missing --cov-report=xml --junitxml=junit.xml
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-py${{ matrix.python-version }}
+          path: |
+            junit.xml
+            coverage.xml
+          retention-days: 14
+
+  mcp-compat:
+    # The MCP Python SDK changed its API between 1.x and 2.x; the server must work with both.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mcp-spec: ["mcp>=1.2,<2", "mcp>=2"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]" "${{ matrix.mcp-spec }}"
+      - run: pip list | grep -i "^mcp "
+      - run: pytest tests/test_mcp.py
+
+  benchmark-gate:
+    # Runs the quick benchmark and fails the build if quality regresses against
+    # benchmarks/baseline_quick.json or a correctness invariant breaks.
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - name: Run quick benchmark
+        run: whadro benchmark --profile quick --out benchmark-results
+      - name: Regression check
+        run: |
+          set -o pipefail
+          {
+            cat benchmark-results/summary.md
+            echo
+            echo "### Regression gate"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          whadro check \
+            --results benchmark-results/results.json \
+            --baseline benchmarks/baseline_quick.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-quick-${{ github.sha }}
+          path: benchmark-results/
+          retention-days: 90

@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "profile": "quick",
+    "whadro_version": "0.1.0"
+  },
+  "quality": {
+    "aggregate": {
+      "preference_greedy": {
+        "mean_F": 0.7542174060340722,
+        "mean_utility": 1.452066231413933,
+        "mean_compat": 0.6280044518784106,
+        "mean_travel_min": 83.74185904558333,
+        "mean_stops": 3.3333333333333335,
+        "feasible_rate": 1.0,
+        "mean_runtime_s": 0.0005202146666694792
+      },
+      "hotel_distance_sort": {
+        "mean_F": 1.3519025484620133,
+        "mean_utility": 1.7405237525334911,
+        "mean_compat": 0.7691369397993087,
+        "mean_travel_min": 45.84304224239602,
+        "mean_stops": 4.5,
+        "feasible_rate": 1.0,
+        "mean_runtime_s": 0.0004588601666739578
+      },
+      "nearest_neighbor": {
+        "mean_F": 1.20634586029646,
+        "mean_utility": 1.5264478328585263,
+        "mean_compat": 0.6975834666360554,
+        "mean_travel_min": 37.6207344612666,
+        "mean_stops": 4.333333333333333,
+        "feasible_rate": 1.0,
+        "mean_runtime_s": 0.0004563032499949789
+      },
+      "weather_unaware_alns": {
+        "mean_F": 2.0680576208337555,
+        "mean_utility": 2.7689254110238437,
+        "mean_compat": 0.7067129390052775,
+        "mean_travel_min": 84.1041348228106,
+        "mean_stops": 7.0,
+        "feasible_rate": 1.0,
+        "mean_runtime_s": 0.37828998208332604
+      },
+      "deterministic_weather_alns": {
+        "mean_F": 2.620755400167214,
+        "mean_utility": 3.2646561673977517,
+        "mean_compat": 0.9260784430661193,
+        "mean_travel_min": 77.2680920676646,
+        "mean_stops": 6.333333333333333,
+        "feasible_rate": 1.0,
+        "mean_runtime_s": 0.28705624183334066
+      },
+      "whadro_alns": {
+        "mean_F": 2.6331308186563156,
+        "mean_utility": 3.2974168732634923,
+        "mean_compat": 0.9182841370749782,
+        "mean_travel_min": 79.40269768027703,
+        "mean_stops": 6.416666666666667,
+        "feasible_rate": 1.0,
+        "mean_runtime_s": 0.28030006299999854
+      },
+      "whadro_no_break": {
+        "mean_F": 2.145744034848669,
+        "mean_utility": 2.5612222601624817,
+        "mean_compat": 0.8980602802821841,
+        "mean_travel_min": 49.85738703765755,
+        "mean_stops": 4.916666666666667,
+        "feasible_rate": 1.0,
+        "mean_runtime_s": 0.12121770025000463
+      }
+    },
+    "win_rate_vs_best_baseline": 0.8333333333333334
+  },
+  "exact": {
+    "n_pois": 6,
+    "instances": 4,
+    "mean_gap": 0.0,
+    "max_gap": 0.0,
+    "optimal_rate": 1.0,
+    "heuristic_beats_exact": 0,
+    "exact_incomplete": 0
+  },
+  "replay": {
+    "days": 10,
+    "n_pois": 18,
+    "policies": {
+      "static": {
+        "mean_utility": 2.8504563179412123,
+        "mean_travel_min": 80.36146156850333,
+        "mean_skipped": 0.3,
+        "mean_late_min": 5.606994659357179,
+        "mean_replans": 0.0,
+        "mean_stability_delta": NaN,
+        "mean_objective_late1": 2.087327560547732,
+        "mean_objective_late4": 1.806977827579873
+      },
+      "adaptive": {
+        "mean_utility": 2.8094994390006294,
+        "mean_travel_min": 78.86553646563343,
+        "mean_skipped": 0.1,
+        "mean_late_min": 1.3613462425261331,
+        "mean_replans": 0.9,
+        "mean_stability_delta": 0.5024943310657596,
+        "mean_objective_late1": 2.129597531078249,
+        "mean_objective_late4": 2.061530218951942
+      },
+      "adaptive_no_stability": {
+        "mean_utility": 2.8455059398342804,
+        "mean_travel_min": 80.32726050604396,
+        "mean_skipped": 0.0,
+        "mean_late_min": 1.3613462425261331,
+        "mean_replans": 1.1,
+        "mean_stability_delta": 0.552891156462585,
+        "mean_objective_late1": 2.153422998241812,
+        "mean_objective_late4": 2.085355686115505
+      }
+    },
+    "adaptive_vs_static_late1": {
+      "wins": 3,
+      "losses": 2,
+      "ties": 5
+    },
+    "adaptive_vs_static_late4": {
+      "wins": 4,
+      "losses": 1,
+      "ties": 5
+    }
+  }
+}
