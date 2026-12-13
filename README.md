@@ -15,7 +15,7 @@ Adaptive Large Neighborhood Search (ALNS), plus event-triggered replanning with 
 ## Install
 
 ```bash
-git clone <your-repo-url> && cd whadro
+git clone kianaaa19/whadro && cd whadro
 pip install -e ".[dev,mcp]"      # dev = tests/lint, mcp = MCP server, llm = anthropic SDK example
 whadro demo                      # plans a synthetic day and prints the schedule
 ```
