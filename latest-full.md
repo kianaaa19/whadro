@@ -1,6 +1,6 @@
 ## WHADRO benchmark (full)
 
-`8c7203002a51` | Python 3.12.16 | 2026-12-14T18:13:11+00:00 | 323.9 s
+`8c7203002a51` | Python 3.12.16 | 2026-12-21T09:58:20+00:00 | 368.8 s
 
 ### Plan quality (objective F under the true forecast; higher is better)
 
